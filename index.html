@@ -1676,6 +1676,15 @@
       renderAdminOrdersList();
       showToast('¡URL de Google Sheets guardada y conectada!');
     }
+
+    async function updateMasterPassword() {
+      const pass1 = document.getElementById('newMasterPassInput').value;
+      const pass2 = document.getElementById('confirmMasterPassInput').value;
+
+      if (!pass1 || pass1.length < 6) {
+        showToast('La contraseña debe tener al menos 6 caracteres.');
+        return;
+      }
       if (pass1 !== pass2) {
         showToast('Las contraseñas no coinciden.');
         return;
@@ -1878,7 +1887,6 @@
     } else {
       initApp();
     }
-    };
 
     async function fetchLiveBcvRate(manualTrigger = false) {
       const badge = document.getElementById('bcvOnlineBadge');
@@ -2866,7 +2874,6 @@
                 ...data.order,
                 thumbnail: (found && found.thumbnail) ? found.thumbnail : createSampleShirtThumbnail()
               };
-              // Cache updated order locally so invoice download works seamlessly
               const idx = orders.findIndex(o => o.orderId.toUpperCase() === query);
               if (idx !== -1) orders[idx] = found;
               else orders.unshift(found);
