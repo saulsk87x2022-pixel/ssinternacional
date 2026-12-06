@@ -1646,14 +1646,36 @@
       showToast('¡Cuentas de pago y marca guardadas!');
     }
 
-    async function updateMasterPassword() {
-      const pass1 = document.getElementById('newMasterPassInput').value;
-      const pass2 = document.getElementById('confirmMasterPassInput').value;
+    function handleCustomLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        appConfig.customLogoBase64 = e.target.result;
+        persistConfig();
+        applyBrandLogoUI();
+        showToast('¡Logotipo personalizado actualizado!');
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
 
-      if (!pass1 || pass1.length < 6) {
-        showToast('La contraseña debe tener al menos 6 caracteres.');
-        return;
-      }
+    function restoreDefaultSvgLogo() {
+      appConfig.customLogoBase64 = null;
+      persistConfig();
+      applyBrandLogoUI();
+      showToast('Logotipo oficial SVG restaurado.');
+    }
+
+    function saveGoogleScriptUrl() {
+      const urlVal = document.getElementById('cfgGoogleScriptUrl').value.trim();
+      appConfig.googleScriptUrl = urlVal;
+      persistConfig();
+      document.getElementById('generatedScriptUrlCodeBox').textContent =
+        `const DEFAULT_GOOGLE_SCRIPT_URL = "${urlVal}";`;
+      renderAdminOrdersList();
+      showToast('¡URL de Google Sheets guardada y conectada!');
+    }
       if (pass1 !== pass2) {
         showToast('Las contraseñas no coinciden.');
         return;
@@ -1836,7 +1858,7 @@
      * INITIALIZATION & LIVE BCV FETCH
      * =========================================================================
      */
-    window.onload = function () {
+    function initApp() {
       ensureSampleOrders();
       applyBrandLogoUI();
       renderColorSwatches();
@@ -1849,6 +1871,13 @@
       if (window.lucide) {
         lucide.createIcons();
       }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
     };
 
     async function fetchLiveBcvRate(manualTrigger = false) {
@@ -2901,6 +2930,46 @@
               ${progressHTML}
             </div>
           </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-4 rounded-2xl border border-slate-200/80 text-xs">
+            <div class="space-y-1">
+              <span class="text-slate-400 block">Cliente:</span>
+              <strong class="text-slate-900 text-sm block">${found.customer.name}</strong>
+              <span class="text-slate-600 block">${found.customer.email || ''}</span>
+              <span class="text-slate-600 block">${found.customer.phone || ''}</span>
+            </div>
+            <div class="space-y-1 sm:text-right">
+              <span class="text-slate-400 block">Detalle del Encargo:</span>
+              <strong class="text-slate-900 block">${found.product.quantity}x Franela ${found.product.color} (${found.product.size})</strong>
+              <span class="text-slate-600 block">Estampado: ${found.product.sides}</span>
+              <span class="text-emerald-700 font-bold block">Total: $${Number(found.payment.totalUSD).toFixed(2)} USD / Bs. ${formatBs(found.payment.totalBs)}</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+            <span class="text-xs text-slate-500">Tiempo estimado de entrega: <strong class="text-ss-navy">${found.deliveryEstimate || appConfig.deliveryTimeText}</strong></span>
+            <button type="button" onclick="openLookupInvoice('${found.orderId}')"
+              class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-ss-navy hover:bg-ss-navyLight text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition-all">
+              <i data-lucide="file-text" class="w-4 h-4 text-ss-gold"></i>
+              <span>Ver / Descargar Factura Digital</span>
+            </button>
+          </div>
+        </div>
+      `;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openLookupInvoice(orderId) {
+      const orders = getStoredOrders();
+      const found = orders.find(o => o.orderId.toUpperCase() === orderId.toUpperCase());
+      if (!found) return;
+      populateInvoiceModal(found);
+      document.getElementById('checkoutFormBody').classList.add('hidden');
+      document.getElementById('orderInvoiceScreen').classList.remove('hidden');
+      document.getElementById('checkoutModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
     async function renderAdminOrdersList() {
       const container = document.getElementById('adminOrdersListContainer');
       const localOrders = getStoredOrders();
