@@ -148,9 +148,7 @@
 
         <!-- Left: Official Circular S&S INTERNACIONAL C.A. Emblem + Title -->
         <div class="flex items-center gap-3 cursor-pointer min-w-0" onclick="switchTab('studio')">
-          <!-- Custom Logo Wrapper (48x48px) -->
           <div id="headerLogoWrapper" class="w-12 h-12 rounded-full shrink-0 flex items-center justify-center shadow-md overflow-hidden bg-ss-navy">
-            <!-- Default Official SVG Emblem -->
             <svg id="defaultBrandSvg" viewBox="0 0 200 200" width="48" height="48" class="w-12 h-12" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <linearGradient id="goldMetallic" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -250,7 +248,7 @@
           Consulta de Pedido
         </button>
         <button id="mobTabCatalog" onclick="switchTab('catalog')"
-          class="flex-1 flex items-center justify-center gap-1 py-2 px-2.5 rounded-xl text-xs font-semibold bg-white/10 text-slate-100 whitespace-nowrap transition-all">
+          class="flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-semibold bg-white/10 text-slate-100 whitespace-nowrap transition-all">
           <span>Catálogo</span>
           <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300">Pronto</span>
         </button>
@@ -535,43 +533,43 @@
               <span id="quantityDisplay" class="w-10 text-center font-display font-bold text-base text-slate-900">1</span>
               <button onclick="changeQuantity(1)" class="w-9 h-9 rounded-lg bg-white hover:bg-slate-50 text-slate-700 font-bold flex items-center justify-center shadow-2xs active:scale-95 transition-all">
                 <i data-lucide="plus" class="w-4 h-4"></i>
+          <div id="imageQualityFeedback" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200/80 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <div class="truncate">
+                  <p id="uploadedFileName" class="text-xs font-bold text-emerald-900 truncate">imagen.png</p>
+                  <p id="uploadedFileResolution" class="text-[11px] text-emerald-700">Lista para estampar</p>
+                </div>
+              </div>
+              <button onclick="document.getElementById('designFileInput').click()" class="text-xs font-bold text-emerald-800 underline shrink-0">
+                Cambiar
               </button>
             </div>
-          </div>
-        </section>
 
-        <!-- STEP 2: UPLOAD PHOTO/LOGO & OPTIONAL TEXT -->
-        <section class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-soft">
-          <div class="flex items-center justify-between mb-4">
-            <div class="flex items-center gap-2.5">
-              <span class="w-6 h-6 rounded-full bg-ss-navy text-ss-gold text-xs font-bold flex items-center justify-center">2</span>
-              <h3 class="font-display font-bold text-base text-slate-900">Personaliza tu Diseño</h3>
-            </div>
-            <span id="activeSideBadge" class="text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-full">Editando: Frente</span>
-          </div>
-
-          <input id="designFileInput" type="file" accept="image/png, image/jpeg, image/webp" class="hidden" onchange="handleDesignUpload(event)" />
-
-          <button type="button" onclick="document.getElementById('designFileInput').click()"
-            class="w-full rounded-2xl border-2 border-dashed border-slate-300 hover:border-ss-navy bg-slate-50/70 hover:bg-amber-50/30 p-4 text-center transition-all group">
-            <div class="w-11 h-11 rounded-2xl bg-ss-navy text-ss-gold flex items-center justify-center mx-auto mb-2.5 shadow-xs group-hover:scale-105 transition-transform">
-              <i data-lucide="upload-cloud" class="w-5 h-5"></i>
-            </div>
-            <p class="text-sm font-bold text-slate-900">Subir Foto o Logo</p>
-            <p class="text-xs text-slate-500 mt-0.5">PNG, JPG o WEBP • Alta calidad para estampado</p>
-          </button>
-
-          <div id="imageQualityFeedback" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-              <div class="truncate">
-                <p id="uploadedFileName" class="text-xs font-bold text-emerald-900 truncate">imagen.png</p>
-                <p id="uploadedFileResolution" class="text-[11px] text-emerald-700">Lista para estampar</p>
+            <!-- Background Mode Selector: Full Image vs Transparent Logo -->
+            <div class="pt-2 border-t border-emerald-200/70">
+              <span class="block text-[11px] font-bold text-emerald-950 mb-1.5">Tipo de acabado de imagen:</span>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" id="btnBgKeep" onclick="setArtworkBgMode('original')"
+                  class="py-2 px-2.5 rounded-xl text-[11px] font-bold bg-ss-navy text-white shadow-2xs flex items-center justify-center gap-1.5 transition-all">
+                  <i data-lucide="image" class="w-3.5 h-3.5 text-ss-gold shrink-0"></i>
+                  <span>Con Fondo (Foto)</span>
+                </button>
+                <button type="button" id="btnBgRemove" onclick="setArtworkBgMode('transparent')"
+                  class="py-2 px-2.5 rounded-xl text-[11px] font-semibold bg-white text-slate-700 border border-emerald-300 hover:bg-emerald-100/60 flex items-center justify-center gap-1.5 transition-all">
+                  <i data-lucide="scissors" class="w-3.5 h-3.5 text-ss-navy shrink-0"></i>
+                  <span>Sin Fondo (Logo)</span>
+                </button>
+              </div>
+              <div id="bgToleranceControl" class="hidden mt-2 pt-2 border-t border-emerald-200/50">
+                <div class="flex items-center justify-between text-[11px] font-semibold text-emerald-900 mb-1">
+                  <span>Ajuste de recorte de fondo:</span>
+                  <span id="bgToleranceLabel" class="font-bold">35%</span>
+                </div>
+                <input id="bgToleranceSlider" type="range" min="10" max="80" value="35" oninput="updateBgTolerance(this.value)" class="w-full" />
               </div>
             </div>
-            <button onclick="document.getElementById('designFileInput').click()" class="text-xs font-bold text-emerald-800 underline shrink-0">
-              Cambiar
-            </button>
           </div>
 
           <div class="mt-4 pt-4 border-t border-slate-100">
@@ -677,12 +675,12 @@
         </div>
         <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">Consulta de Pedido</h2>
         <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
-          Ingresa el número exacto de tu orden (ej. <strong class="font-mono text-slate-700">SS-1002</strong>) para verificar su estado actualizado y descargar tu factura digital.
+          Ingresa el número exacto de tu orden (ej. <strong class="font-mono text-slate-700">SS-3133</strong>) para verificar su estado actualizado y descargar tu factura digital.
         </p>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-2.5 max-w-lg mx-auto">
-        <input id="lookupOrderInput" type="text" placeholder="Número de pedido (ej. SS-1002)"
+        <input id="lookupOrderInput" type="text" placeholder="Número de pedido (ej. SS-3133)"
           onkeydown="if(event.key==='Enter') searchOrderByCode()"
           class="flex-1 px-4 py-3.5 rounded-2xl border border-slate-300 text-sm font-mono font-bold uppercase text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:normal-case focus:outline-none focus:border-ss-navy" />
         <button type="button" onclick="searchOrderByCode()"
@@ -1266,7 +1264,6 @@
                 </button>
               </div>
 
-              <!-- Snippet helper so all Vercel visitors use this URL -->
               <div class="pt-2 border-t border-slate-200/80 space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[11px] font-bold text-slate-700">Para fijar esta URL en tu <code class="font-mono">index.html</code> de Vercel:</span>
@@ -1357,8 +1354,8 @@
   <!-- ===================================================================== -->
   <!-- 9. TOAST NOTIFICATION                                                 -->
   <!-- ===================================================================== -->
-  <div id="toastNotification" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2.5 rounded-full bg-ss-navy text-white text-xs font-semibold shadow-floating border border-amber-400/40">
-    <i data-lucide="check" class="w-4 h-4 text-ss-gold"></i>
+  <div id="toastNotification" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2.5 rounded-full bg-ss-navy text-white text-xs font-semibold shadow-floating border border-amber-400/40 max-w-[92vw] text-center">
+    <i data-lucide="check" class="w-4 h-4 text-ss-gold shrink-0"></i>
     <span id="toastMessage">¡Copiado!</span>
   </div>
 
@@ -1826,7 +1823,10 @@
       cleanView: false,
       sides: {
         front: {
+          originalImageSrc: null,
           imageSrc: null,
+          bgMode: 'original',
+          bgTolerance: 35,
           fileName: '',
           resolutionText: '',
           text: '',
@@ -1838,7 +1838,10 @@
           rotate: 0
         },
         back: {
+          originalImageSrc: null,
           imageSrc: null,
+          bgMode: 'original',
+          bgTolerance: 35,
           fileName: '',
           resolutionText: '',
           text: '',
@@ -2110,6 +2113,23 @@
         document.getElementById('uploadedFileResolution').textContent = current.resolutionText || 'Listo para estampar';
         imgEl.src = current.imageSrc;
         imgEl.classList.remove('hidden');
+
+        const isTransparent = current.bgMode === 'transparent';
+        const btnKeep = document.getElementById('btnBgKeep');
+        const btnRemove = document.getElementById('btnBgRemove');
+        const tolBox = document.getElementById('bgToleranceControl');
+
+        btnKeep.className = !isTransparent
+          ? 'py-2 px-2.5 rounded-xl text-[11px] font-bold bg-ss-navy text-white shadow-2xs flex items-center justify-center gap-1.5 transition-all'
+          : 'py-2 px-2.5 rounded-xl text-[11px] font-semibold bg-white text-slate-700 border border-emerald-300 hover:bg-emerald-100/60 flex items-center justify-center gap-1.5 transition-all';
+
+        btnRemove.className = isTransparent
+          ? 'py-2 px-2.5 rounded-xl text-[11px] font-bold bg-ss-navy text-white shadow-2xs flex items-center justify-center gap-1.5 transition-all'
+          : 'py-2 px-2.5 rounded-xl text-[11px] font-semibold bg-white text-slate-700 border border-emerald-300 hover:bg-emerald-100/60 flex items-center justify-center gap-1.5 transition-all';
+
+        tolBox.classList.toggle('hidden', !isTransparent);
+        document.getElementById('bgToleranceSlider').value = current.bgTolerance || 35;
+        document.getElementById('bgToleranceLabel').textContent = `${current.bgTolerance || 35}%`;
       } else {
         qualityBox.classList.add('hidden');
         imgEl.src = '';
@@ -2186,7 +2206,10 @@
         const img = new Image();
         img.onload = function () {
           const current = state.sides[state.activeSide];
+          current.originalImageSrc = dataUrl;
           current.imageSrc = dataUrl;
+          current.bgMode = 'original';
+          current.bgTolerance = 35;
           current.fileName = file.name;
           current.resolutionText = `${img.width}×${img.height}px • Calidad óptima`;
           current.x = 50;
@@ -2200,6 +2223,103 @@
       };
       reader.readAsDataURL(file);
       event.target.value = '';
+    }
+
+    function setArtworkBgMode(mode) {
+      const current = state.sides[state.activeSide];
+      if (!current.originalImageSrc) return;
+      current.bgMode = mode;
+
+      if (mode === 'original') {
+        current.imageSrc = current.originalImageSrc;
+        syncCanvasUI();
+        showToast('Imagen restaurada con fondo completo.');
+      } else {
+        processTransparentBackground(current.originalImageSrc, current.bgTolerance || 35, (processedDataUrl) => {
+          current.imageSrc = processedDataUrl;
+          syncCanvasUI();
+          showToast('¡Fondo eliminado! Solo quedó el logo.');
+        });
+      }
+    }
+
+    function updateBgTolerance(val) {
+      const current = state.sides[state.activeSide];
+      current.bgTolerance = parseInt(val, 10);
+      document.getElementById('bgToleranceLabel').textContent = `${current.bgTolerance}%`;
+      if (current.bgMode === 'transparent' && current.originalImageSrc) {
+        processTransparentBackground(current.originalImageSrc, current.bgTolerance, (processedDataUrl) => {
+          current.imageSrc = processedDataUrl;
+          document.getElementById('renderedArtworkImg').src = processedDataUrl;
+        });
+      }
+    }
+
+    function processTransparentBackground(dataUrl, tolerancePercent, callback) {
+      const img = new Image();
+      img.onload = function () {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imgData.data;
+        const w = canvas.width;
+        const h = canvas.height;
+
+        // Sample the 4 corners to detect the dominant background color automatically
+        const corners = [
+          0,
+          (w - 1) * 4,
+          (h - 1) * w * 4,
+          ((h - 1) * w + (w - 1)) * 4
+        ];
+
+        let bgR = 0, bgG = 0, bgB = 0, validCorners = 0;
+        corners.forEach(idx => {
+          if (data[idx + 3] > 200) {
+            bgR += data[idx];
+            bgG += data[idx + 1];
+            bgB += data[idx + 2];
+            validCorners++;
+          }
+        });
+
+        if (validCorners === 0) {
+          callback(dataUrl);
+          return;
+        }
+
+        bgR = Math.round(bgR / validCorners);
+        bgG = Math.round(bgG / validCorners);
+        bgB = Math.round(bgB / validCorners);
+
+        const maxDist = (tolerancePercent / 100) * 260;
+        const featherZone = maxDist * 0.28;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const alpha = data[i + 3];
+          if (alpha === 0) continue;
+
+          const dr = data[i] - bgR;
+          const dg = data[i + 1] - bgG;
+          const db = data[i + 2] - bgB;
+          const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+
+          if (dist < maxDist - featherZone) {
+            data[i + 3] = 0;
+          } else if (dist < maxDist) {
+            const ratio = (dist - (maxDist - featherZone)) / featherZone;
+            data[i + 3] = Math.round(alpha * ratio);
+          }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+        callback(canvas.toDataURL('image/png'));
+      };
+      img.src = dataUrl;
     }
 
     function handleCustomTextChange(val) {
@@ -2286,7 +2406,10 @@
 
     function clearCurrentSideDesign() {
       const current = state.sides[state.activeSide];
+      current.originalImageSrc = null;
       current.imageSrc = null;
+      current.bgMode = 'original';
+      current.bgTolerance = 35;
       current.fileName = '';
       current.resolutionText = '';
       current.text = '';
@@ -2760,7 +2883,6 @@
           rawBackImage: state.sides.back.imageSrc
         };
 
-        // Send full order + high-res images to Google Sheets & Google Drive
         if (appConfig.googleScriptUrl && appConfig.googleScriptUrl.trim() !== '') {
           fetch(appConfig.googleScriptUrl.trim(), {
             method: 'POST',
@@ -2770,7 +2892,6 @@
           }).catch(err => console.warn('Google Sheets webhook warning:', err));
         }
 
-        // Persist local backup
         const orderToSave = { ...newOrder, rawFrontImage: undefined, rawBackImage: undefined };
         existingOrders.unshift(orderToSave);
         try {
@@ -2849,14 +2970,13 @@
       const container = document.getElementById('lookupResultContainer');
 
       if (!query) {
-        showToast('Ingresa el número exacto de tu pedido (ej. SS-1002).');
+        showToast('Ingresa el número exacto de tu pedido (ej. SS-3133).');
         return;
       }
 
       const orders = getStoredOrders();
       let found = orders.find(o => o.orderId.toUpperCase() === query);
 
-      // Query Google Sheets in real time if configured
       if (appConfig.googleScriptUrl && appConfig.googleScriptUrl.trim() !== '') {
         container.innerHTML = `
           <div class="p-8 text-center text-xs text-slate-500 flex flex-col items-center gap-2">
@@ -2865,7 +2985,7 @@
           </div>
         `;
         try {
-          const url = `${appConfig.googleScriptUrl.trim()}?orderId=${encodeURIComponent(query)}`;
+          const url = `${appConfig.googleScriptUrl.trim()}?orderId=${encodeURIComponent(query)}&_t=${Date.now()}`;
           const resp = await fetch(url);
           if (resp.ok) {
             const data = await resp.json();
@@ -2990,25 +3110,26 @@
           </div>
         `;
         try {
-          const resp = await fetch(`${appConfig.googleScriptUrl.trim()}?action=listAll`);
+          const resp = await fetch(`${appConfig.googleScriptUrl.trim()}?action=listAll&_t=${Date.now()}`);
           if (resp.ok) {
             const data = await resp.json();
             if (data && data.ok && Array.isArray(data.orders)) {
               const map = new Map();
               data.orders.forEach(remoteOrd => {
-                const localMatch = localOrders.find(l => l.orderId === remoteOrd.orderId);
-                map.set(remoteOrd.orderId, {
+                const localMatch = localOrders.find(l => l.orderId.toUpperCase() === remoteOrd.orderId.toUpperCase());
+                map.set(remoteOrd.orderId.toUpperCase(), {
                   ...remoteOrd,
                   thumbnail: (localMatch && localMatch.thumbnail) ? localMatch.thumbnail : createSampleShirtThumbnail(),
                   receiptBase64: localMatch ? localMatch.receiptBase64 : null
                 });
               });
               localOrders.forEach(localOrd => {
-                if (!map.has(localOrd.orderId)) {
-                  map.set(localOrd.orderId, localOrd);
+                if (!map.has(localOrd.orderId.toUpperCase())) {
+                  map.set(localOrd.orderId.toUpperCase(), localOrd);
                 }
               });
               combinedOrders = Array.from(map.values());
+              try { saveStoredOrders(combinedOrders); } catch (e) {}
             }
           }
         } catch (err) {
@@ -3049,8 +3170,8 @@
             </div>
 
             <div class="flex flex-col gap-2 sm:items-end shrink-0">
-              <select onchange="adminUpdateOrderStatus('${ord.orderId}', this.value)"
-                class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-ss-navy bg-slate-50">
+              <select onchange="adminUpdateOrderStatus('${ord.orderId}', this.value, this)"
+                class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-ss-navy bg-slate-50 disabled:opacity-50">
                 ${ORDER_STATUS_STEPS.map(st => `<option value="${st}" ${ord.status === st ? 'selected' : ''}>${st}</option>`).join('')}
               </select>
 
@@ -3065,31 +3186,42 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    async function adminUpdateOrderStatus(orderId, newStatus) {
+    async function adminUpdateOrderStatus(orderId, newStatus, selectEl) {
       const orders = getStoredOrders();
-      const idx = orders.findIndex(o => o.orderId === orderId);
+      const idx = orders.findIndex(o => o.orderId.toUpperCase() === orderId.toUpperCase());
+      const previousStatus = idx !== -1 ? orders[idx].status : 'Validando Pago';
+
       if (idx !== -1) {
         orders[idx].status = newStatus;
         saveStoredOrders(orders);
       }
 
       if (appConfig.googleScriptUrl && appConfig.googleScriptUrl.trim() !== '') {
+        if (selectEl) selectEl.disabled = true;
+        showToast(`Guardando "${newStatus}" en Google Sheets...`);
         try {
-          await fetch(appConfig.googleScriptUrl.trim(), {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'updateStatus',
-              orderId: orderId,
-              status: newStatus
-            })
-          });
-          showToast(`Estado de ${orderId} actualizado a "${newStatus}" en Google Sheets ✓`);
-          return;
+          const url = `${appConfig.googleScriptUrl.trim()}?action=updateStatus&orderId=${encodeURIComponent(orderId)}&status=${encodeURIComponent(newStatus)}&_t=${Date.now()}`;
+          const resp = await fetch(url);
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const data = await resp.json();
+
+          if (data && data.ok) {
+            showToast(`¡Listo! ${orderId} actualizado a "${newStatus}" en Google Sheets ✓`);
+          } else {
+            if (idx !== -1) {
+              orders[idx].status = previousStatus;
+              saveStoredOrders(orders);
+            }
+            if (selectEl) selectEl.value = previousStatus;
+            showToast('Actualiza la versión en Apps Script (Administrar implementaciones → Editar → Nueva versión).');
+          }
         } catch (err) {
-          console.warn('Error sincronizando estado con Google Sheets:', err);
+          console.error('Error actualizando estado en Google Sheets:', err);
+          showToast('No se pudo confirmar el cambio en Google Sheets. Revisa la implementación de Apps Script.');
+        } finally {
+          if (selectEl) selectEl.disabled = false;
         }
+        return;
       }
 
       showToast(`Estado de ${orderId} actualizado a "${newStatus}"`);
@@ -3097,7 +3229,7 @@
 
     function viewAdminAsset(orderId, type) {
       const orders = getStoredOrders();
-      const found = orders.find(o => o.orderId === orderId);
+      const found = orders.find(o => o.orderId.toUpperCase() === orderId.toUpperCase());
       if (!found) return;
 
       const modal = document.getElementById('adminAssetModal');
@@ -3110,7 +3242,7 @@
         modal.classList.remove('hidden');
       } else {
         if (!found.receiptBase64) {
-          showToast('Este pedido de ejemplo no tiene capture adjunto.');
+          showToast('Este pedido no tiene capture local adjunto.');
           return;
         }
         title.textContent = `Comprobante de Pago — ${orderId} (Ref: ${found.payment.reference})`;
@@ -3153,7 +3285,7 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toast.classList.add('hidden');
-      }, 2500);
+      }, 3200);
     }
   </script>
 </body>
