@@ -1281,7 +1281,14 @@
             </div>
 
             <div>
-              <h4 class="font-display font-bold text-sm text-slate-900 mb-3">Pedidos Locales Registrados (Vista Exclusiva Administrador)</h4>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h4 class="font-display font-bold text-sm text-slate-900">Pedidos Registrados (Sincronizados con Google Sheets)</h4>
+                <button type="button" onclick="renderAdminOrdersList()"
+                  class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-ss-navy text-xs font-bold flex items-center gap-1.5 transition-all">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  <span>Actualizar Lista</span>
+                </button>
+              </div>
               <div id="adminOrdersListContainer" class="space-y-3"></div>
             </div>
           </div>
@@ -2894,120 +2901,121 @@
               ${progressHTML}
             </div>
           </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5">
-              <img src="${found.thumbnail}" alt="Franela" class="w-16 h-20 object-contain bg-slate-50 rounded-xl border border-slate-200 p-1 shrink-0" />
-              <div class="text-xs space-y-1">
-                <p class="font-bold text-sm text-slate-900">${found.product.quantity}x Franela ${found.product.color} (Talla ${found.product.size})</p>
-                <p class="text-slate-600">Estampado: ${found.product.sides}</p>
-                <p class="text-slate-600">Entrega: ${found.delivery.method} • Estimado: <strong>${found.deliveryEstimate || appConfig.deliveryTimeText}</strong></p>
-                <p class="font-bold text-emerald-700">Total: $${Number(found.payment.totalUSD).toFixed(2)} USD / Bs. ${formatBs(found.payment.totalBs)} (Tasa BCV)</p>
-              </div>
-            </div>
-            <button type="button" onclick="openStoredOrderInvoice('${found.orderId}')"
-              class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-ss-navy hover:bg-ss-navyLight text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0">
-              <i data-lucide="file-text" class="w-4 h-4 text-ss-gold"></i>
-              <span>Ver / Descargar Factura</span>
-            </button>
-          </div>
-        </div>
-      `;
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function openStoredOrderInvoice(orderId) {
-      const orders = getStoredOrders();
-      const found = orders.find(o => o.orderId === orderId);
-      if (!found) return;
-      populateInvoiceModal(found);
-      document.getElementById('checkoutFormBody').classList.add('hidden');
-      document.getElementById('orderInvoiceScreen').classList.remove('hidden');
-      document.getElementById('checkoutModal').classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function handleCustomLogoUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        appConfig.customLogoBase64 = e.target.result;
-        persistConfig();
-        applyBrandLogoUI();
-        showToast('Logotipo personalizado actualizado.');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function restoreDefaultSvgLogo() {
-      appConfig.customLogoBase64 = null;
-      persistConfig();
-      applyBrandLogoUI();
-      showToast('Emblema oficial SVG restaurado.');
-    }
-
-    function saveGoogleScriptUrl() {
-      const urlVal = document.getElementById('cfgGoogleScriptUrl').value.trim();
-      appConfig.googleScriptUrl = urlVal;
-      persistConfig();
-      document.getElementById('generatedScriptUrlCodeBox').textContent =
-        `const DEFAULT_GOOGLE_SCRIPT_URL = "${urlVal}";`;
-      showToast('URL de Google Apps Script guardada.');
-    }
-
-    function renderAdminOrdersList() {
-      const orders = getStoredOrders();
+    async function renderAdminOrdersList() {
       const container = document.getElementById('adminOrdersListContainer');
+      const localOrders = getStoredOrders();
+      let combinedOrders = [...localOrders];
 
-      if (orders.length === 0) {
+      if (appConfig.googleScriptUrl && appConfig.googleScriptUrl.trim() !== '') {
+        container.innerHTML = `
+          <div class="p-6 text-center text-xs text-slate-500 flex flex-col items-center gap-2">
+            <span class="w-5 h-5 border-2 border-ss-navy border-t-transparent rounded-full animate-spin"></span>
+            <span>Cargando pedidos en vivo desde Google Sheets...</span>
+          </div>
+        `;
+        try {
+          const resp = await fetch(`${appConfig.googleScriptUrl.trim()}?action=listAll`);
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data && data.ok && Array.isArray(data.orders)) {
+              const map = new Map();
+              data.orders.forEach(remoteOrd => {
+                const localMatch = localOrders.find(l => l.orderId === remoteOrd.orderId);
+                map.set(remoteOrd.orderId, {
+                  ...remoteOrd,
+                  thumbnail: (localMatch && localMatch.thumbnail) ? localMatch.thumbnail : createSampleShirtThumbnail(),
+                  receiptBase64: localMatch ? localMatch.receiptBase64 : null
+                });
+              });
+              localOrders.forEach(localOrd => {
+                if (!map.has(localOrd.orderId)) {
+                  map.set(localOrd.orderId, localOrd);
+                }
+              });
+              combinedOrders = Array.from(map.values());
+            }
+          }
+        } catch (err) {
+          console.warn('No se pudo cargar lista remota, mostrando caché local:', err);
+        }
+      }
+
+      if (combinedOrders.length === 0) {
         container.innerHTML = `<p class="text-xs text-slate-500 py-6 text-center">No hay pedidos registrados aún.</p>`;
         return;
       }
 
-      container.innerHTML = orders.map(ord => `
-        <div class="p-4 rounded-2xl border border-slate-200 bg-white shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-start gap-3">
-            <img src="${ord.thumbnail}" alt="Franela" class="w-16 h-20 object-contain bg-slate-50 rounded-xl border border-slate-200 p-1 shrink-0" />
-            <div class="text-xs space-y-1">
-              <div class="flex items-center gap-2">
-                <span class="font-mono font-extrabold text-sm text-ss-navy">${ord.orderId}</span>
-                <span class="text-slate-400">• ${ord.createdAt}</span>
+      container.innerHTML = combinedOrders.map(ord => {
+        const receiptActionHtml = ord.receiptUrl
+          ? `<a href="${ord.receiptUrl}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-ss-navy text-[11px] font-bold">Ver Capture (Drive)</a>`
+          : `<button type="button" onclick="viewAdminAsset('${ord.orderId}', 'receipt')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-ss-navy text-[11px] font-bold">Ver Capture</button>`;
+
+        const designActionHtml = (ord.frontImgUrl || ord.backImgUrl || ord.thumbUrl)
+          ? `${ord.frontImgUrl ? `<a href="${ord.frontImgUrl}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">Arte Frente</a>` : ''}
+             ${ord.backImgUrl ? `<a href="${ord.backImgUrl}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">Arte Espalda</a>` : ''}
+             ${(!ord.frontImgUrl && !ord.backImgUrl && ord.thumbUrl) ? `<a href="${ord.thumbUrl}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">Ver Diseño</a>` : ''}`
+          : `<button type="button" onclick="viewAdminAsset('${ord.orderId}', 'design')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">Ver Diseño</button>`;
+
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+              <img src="${ord.thumbnail}" alt="Franela" class="w-16 h-20 object-contain bg-slate-50 rounded-xl border border-slate-200 p-1 shrink-0" />
+              <div class="text-xs space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-extrabold text-sm text-ss-navy">${ord.orderId}</span>
+                  <span class="text-slate-400">• ${ord.createdAt}</span>
+                </div>
+                <p class="font-bold text-slate-900">${ord.customer.name} (${ord.customer.phone})</p>
+                <p class="text-slate-500">${ord.customer.email} • ${ord.delivery.method} (${ord.customer.address || ''})</p>
+                <p class="text-slate-700">${ord.product.quantity}x Franela ${ord.product.color} (${ord.product.size}) • ${ord.product.sides}</p>
+                <p class="font-bold text-emerald-700">$${Number(ord.payment.totalUSD).toFixed(2)} USD / Bs. ${formatBs(ord.payment.totalBs)} • ${ord.payment.method} Ref: ${ord.payment.reference}</p>
               </div>
-              <p class="font-bold text-slate-900">${ord.customer.name} (${ord.customer.phone})</p>
-              <p class="text-slate-500">${ord.customer.email}</p>
-              <p class="text-slate-700">${ord.product.quantity}x Franela ${ord.product.color} (${ord.product.size}) • ${ord.product.sides}</p>
-              <p class="font-bold text-emerald-700">$${Number(ord.payment.totalUSD).toFixed(2)} USD / Bs. ${formatBs(ord.payment.totalBs)} • Ref: ${ord.payment.reference}</p>
+            </div>
+
+            <div class="flex flex-col gap-2 sm:items-end shrink-0">
+              <select onchange="adminUpdateOrderStatus('${ord.orderId}', this.value)"
+                class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-ss-navy bg-slate-50">
+                ${ORDER_STATUS_STEPS.map(st => `<option value="${st}" ${ord.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${designActionHtml}
+                ${receiptActionHtml}
+              </div>
             </div>
           </div>
-
-          <div class="flex flex-col gap-2 sm:items-end shrink-0">
-            <select onchange="adminUpdateOrderStatus('${ord.orderId}', this.value)"
-              class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-ss-navy bg-slate-50">
-              ${ORDER_STATUS_STEPS.map(st => `<option value="${st}" ${ord.status === st ? 'selected' : ''}>${st}</option>`).join('')}
-            </select>
-
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="viewAdminAsset('${ord.orderId}', 'design')"
-                class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">
-                Ver Diseño
-              </button>
-              <button type="button" onclick="viewAdminAsset('${ord.orderId}', 'receipt')"
-                class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-ss-navy text-[11px] font-bold">
-                Ver Capture
-              </button>
-            </div>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
     }
 
-    function adminUpdateOrderStatus(orderId, newStatus) {
+    async function adminUpdateOrderStatus(orderId, newStatus) {
       const orders = getStoredOrders();
       const idx = orders.findIndex(o => o.orderId === orderId);
-      if (idx === -1) return;
-      orders[idx].status = newStatus;
-      saveStoredOrders(orders);
+      if (idx !== -1) {
+        orders[idx].status = newStatus;
+        saveStoredOrders(orders);
+      }
+
+      if (appConfig.googleScriptUrl && appConfig.googleScriptUrl.trim() !== '') {
+        try {
+          await fetch(appConfig.googleScriptUrl.trim(), {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'updateStatus',
+              orderId: orderId,
+              status: newStatus
+            })
+          });
+          showToast(`Estado de ${orderId} actualizado a "${newStatus}" en Google Sheets ✓`);
+          return;
+        } catch (err) {
+          console.warn('Error sincronizando estado con Google Sheets:', err);
+        }
+      }
+
       showToast(`Estado de ${orderId} actualizado a "${newStatus}"`);
     }
 
